@@ -331,7 +331,48 @@ class _CK:
             ax.text(v, y, f" {v} 張", va="center")
         ax.set_title(f"相似度門檻 {門檻}")
         plt.tight_layout(); plt.show()
+        self._sorted = dict(cats=cats, samples=samples, best=best, score=score, 門檻=門檻)
         return len(auto), len(human), right
+
+    def export_sorted(self, photos, 資料夾="分類結果"):
+        """交出成果：照片分進各商品的資料夾（不確定的放「交給人看」），加一份 Excel 打得開的分類清單，打包成 zip。"""
+        import csv
+        import shutil
+        r = self._sorted
+        if os.path.exists(資料夾):
+            shutil.rmtree(資料夾)
+        rows, count = [], {}
+        for i, ph in enumerate(photos):
+            if i in r["samples"]:
+                where, note = PRODUCT[self._box_truth[i]], "樣品"
+            elif r["score"][i] >= r["門檻"]:
+                where, note = PRODUCT[r["cats"][r["best"][i]]], "自動分好"
+            else:
+                where, note = "交給人看", "不像任何樣品"
+            os.makedirs(os.path.join(資料夾, where), exist_ok=True)
+            name = f"第{i + 1:03d}張.jpg"
+            ph.save(os.path.join(資料夾, where, name), quality=90)
+            rows.append([name, where, f"{float(r['score'][i]):.2f}", note])
+            count[where] = count.get(where, 0) + 1
+        with open(os.path.join(資料夾, "分類清單.csv"), "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["照片", "分到", "相似度", "說明"])
+            w.writerows(rows)
+        shutil.make_archive(資料夾, "zip", 資料夾)
+        print(f"✔ 已經把 {len(photos)} 張照片分進資料夾「{資料夾}」：")
+        for k in [PRODUCT[c] for c in r["cats"]] + ["交給人看"]:
+            print(f"  📁 {k}：{count.get(k, 0)} 張")
+        print(f"✔ 分類清單：{資料夾}/分類清單.csv（Excel 打得開）")
+        print("前 5 列：")
+        for row in rows[:5]:
+            print("  " + "｜".join(row))
+        print(f"✔ 打包好了：{資料夾}.zip（左邊「檔案」圖示裡，按右鍵下載）")
+        try:
+            from google.colab import files
+            files.download(f"{資料夾}.zip")
+        except Exception:
+            pass
+        return count
 
 
 ck = _CK()
