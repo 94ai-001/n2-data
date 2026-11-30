@@ -71,6 +71,23 @@ TEXT = {
             "把品檢單、模型檔和考試結果放進作品集，寫清楚門檻怎麼選。",
         ),
     },
+    "N2C1U3": {
+        "intro": (
+            "想一想：你的部門來了新產品、新表單，是不是每次都要從頭教？今天學「借前輩的經驗」，少少的資料也能上手。",
+            "想一想：會騎腳踏車的人學騎機車，為什麼比較快？今天的 AI 也一樣。",
+            "面試時被問「資料很少怎麼辦」，今天的遷移學習就是標準答案。",
+        ),
+        "discover": (
+            "你的工作上，有哪一件新任務可以「借用」以前的經驗？資料只有一點點時，你會先試哪一招？",
+            "從零訓練和遷移學習，成績單差在哪裡？為什麼「沒凍結前輩的層」反而變差？",
+            "如果面試官問「只有二十張瑕疵照片能做品檢嗎」，你會怎麼用今天的成績單回答？",
+        ),
+        "wrapup": (
+            "把成績單（從零訓練 vs 遷移學習）貼進 AI 學習卡，寫一句「我們部門的新品可以這樣上手」。",
+            "把成績單寫進自主學習紀錄，用「腳踏車和機車」說明遷移學習。",
+            "把蠟燭品檢單、模型檔和成績單放進作品集，寫清楚為什麼要凍結前輩的層。",
+        ),
+    },
 }
 
 
@@ -422,18 +439,24 @@ class _CK:
         return np.stack([np.array(Image.open(os.path.join(root, f)).convert("RGB").resize((size, size))) for f in fs]).astype("float32")
 
     def cashew_photos(self):
-        """腰果品檢：練習題（良品 100＋瑕疵 40，良品在前）、考試題另外留著（良品 50＋瑕疵 20）。"""
-        good = self._imgs("cashew", "good", 100)
-        bad = self._imgs("cashew", "bad", 40)
-        self._exam = (np.concatenate([self._imgs("cashew", "good", 50, 100), self._imgs("cashew", "bad", 20, 40)]),
+        """腰果品檢（1-2）：練習題（良品 100＋瑕疵 40，良品在前）、考試題另外留著（良品 50＋瑕疵 20）。"""
+        return self.product_photos("cashew")
+
+    def product_photos(self, c="cashew", n_good=100, n_bad=40):
+        """品檢照片：練習題（良品在前、瑕疵在後）＋考試題（良品 50＋瑕疵 20，先收起來）。"""
+        name = PRODUCT[c]
+        good = self._imgs(c, "good", n_good)
+        bad = self._imgs(c, "bad", n_bad)
+        self._exam = (np.concatenate([self._imgs(c, "good", 50, 100), self._imgs(c, "bad", 20, 40)]),
                       np.r_[np.zeros(50), np.ones(20)].astype(int))
+        self._product = c
         X = np.concatenate([good, bad])
         print(f"✔ 練習題：良品 {len(good)} 張＋瑕疵 {len(bad)} 張（良品排在前面）")
         print(f"✔ 考試題：良品 50 張＋瑕疵 20 張（先收起來，訓練時不給 AI 看）")
         print("照片的形狀（張數, 高, 寬, 顏色）：", X.shape)
-        show = [0, 1, 2, 3, 100, 101, 102, 103]
+        show = [0, 1, 2, 3, n_good, n_good + 1, n_good + 2, n_good + 3]
         self._grid([X[i].astype("uint8") for i in show], ["良品"] * 4 + ["瑕疵"] * 4, ["#388E3C"] * 4 + ["#E53935"] * 4,
-                   cols=8, size=1.8, suptitle="腰果：上排良品、下排瑕疵（你看得出來哪裡壞嗎？）")
+                   cols=8, size=1.8, suptitle=(f"{name}：上排良品、下排瑕疵（你看得出來哪裡壞嗎？）" if c == "cashew" else f"{name}：前四張良品、後四張瑕疵（你看得出來哪裡壞嗎？）"))
         return X, len(good), len(bad)
 
     def plot_history(self, h):
@@ -471,6 +494,41 @@ class _CK:
                            suptitle="答錯的照片（紅＝漏掉的瑕疵、橘＝誤報的良品）")
         return acc, hit, false
 
+    def try_fewer(self, 瑕疵張數):
+        """小挑戰：瑕疵練習照片只用幾張，再用遷移學習訓練一次，看成績掉多少。"""
+        import io
+        import contextlib
+        import keras
+        from keras import layers
+        from keras.applications import MobileNetV2
+        c = getattr(self, "_product", "candle")
+        X = np.concatenate([self._imgs(c, "good", 100), self._imgs(c, "bad", 瑕疵張數)])
+        y = np.r_[np.zeros(100), np.ones(瑕疵張數)]
+        keras.utils.set_random_seed(94)
+        full = MobileNetV2(weights="imagenet")
+        base = keras.Model(full.input, full.layers[-2].output)
+        base.trainable = False
+        m = keras.Sequential([layers.Input((224, 224, 3)), layers.Rescaling(1 / 127.5, offset=-1), base,
+                              layers.Dense(1, activation="sigmoid")])
+        m.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"])
+        print(f"瑕疵練習照片只用 {瑕疵張數} 張，重新訓練一次（約 1 分鐘）…")
+        m.fit(X, y, epochs=10, batch_size=16, verbose=0, callbacks=[self.fit_bar(10, "遷移學習")])
+        with contextlib.redirect_stdout(io.StringIO()):
+            acc, hit, false = self.exam(m, 0.5, show_wrong=False)
+        self.scoreboard(f"遷移學習（瑕疵{瑕疵張數}張）", acc, hit, false)
+        return acc, hit, false
+
+    def scoreboard(self, 名稱, acc, hit, false):
+        """成績單排行榜：同一份考試題，每一種做法加一列。"""
+        self._board = [r for r in getattr(self, "_board", []) if r[0] != 名稱] + [(名稱, acc, hit, false)]
+        import unicodedata
+        def pad(t, w):
+            return t + " " * max(0, w - sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in t))
+        print("📊 成績單（同一份考試題：良品 50＋瑕疵 20）")
+        print("  " + pad("做法", 24) + "準確率  抓到瑕疵  誤報")
+        for n, a, h, f in sorted(self._board, key=lambda r: (-r[2], r[3])):
+            print("  " + pad(n, 24) + f"{a:>5.2f}   {h:>3}/20   {f:>3}")
+
     def export_qc(self, model, 檔名="腰果品檢單"):
         """交出成果：品檢單（每一張的判定與分數）＋模型檔，打包成 zip。"""
         import csv
@@ -482,13 +540,14 @@ class _CK:
             w.writerow(["編號", "AI 判定", "瑕疵分數", "門檻", "要不要人工複檢"])
             for i, (pp, pr) in enumerate(zip(r["p"], r["pred"])):
                 again = "要" if abs(pp - r["門檻"]) < 0.2 else ""
-                w.writerow([f"腰果{i + 1:03d}", "瑕疵" if pr else "良品", f"{pp:.2f}", r["門檻"], again])
-        model.save(os.path.join(檔名, "腰果品檢模型.keras"))
+                w.writerow([f"{PRODUCT[getattr(self, '_product', 'cashew')]}{i + 1:03d}", "瑕疵" if pr else "良品", f"{pp:.2f}", r["門檻"], again])
+        mname = f"{PRODUCT[getattr(self, '_product', 'cashew')]}品檢模型.keras"
+        model.save(os.path.join(檔名, mname))
         shutil.make_archive(檔名, "zip", 檔名)
         n_again = sum(abs(pp - r["門檻"]) < 0.2 for pp in r["p"])
         print(f"✔ 品檢單：{檔名}/品檢單.csv（{len(r['p'])} 筆，Excel 打得開）")
         print(f"  其中分數接近門檻、建議人工複檢的：{n_again} 筆")
-        print(f"✔ 模型檔：{檔名}/腰果品檢模型.keras（下次直接載入，不用重新訓練）")
+        print(f"✔ 模型檔：{檔名}/{mname}（下次直接載入，不用重新訓練）")
         print(f"✔ 打包好了：{檔名}.zip（左邊「檔案」圖示裡，按右鍵下載）")
         try:
             from google.colab import files
