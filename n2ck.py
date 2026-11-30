@@ -54,6 +54,23 @@ TEXT = {
             "把今天的做法整理進作品集：用了哪個現成模型、樣品怎麼挑、門檻怎麼選。",
         ),
     },
+    "N2C1U2": {
+        "intro": (
+            "想一想：你的工作裡，有哪一個檢查是「看久了就會漏」的？讓 AI 當第二雙眼睛，你只複檢它沒把握的。",
+            "想一想：考試考九十分，代表每一種題目都會嗎？今天你會發現「準確率」也會騙人。",
+            "面試時被問「你的 AI 準確率多少」，今天學會：還要說清楚抓到幾成瑕疵、誤報幾個。",
+        ),
+        "discover": (
+            "你的工作上，漏掉一個瑕疵和多一個誤報，哪一個代價比較大？門檻你會放在 0.3、0.5 還是 0.9？為什麼？",
+            "標籤貼反時，準確率變成多少？為什麼「資料標錯」比「模型不夠厲害」更可怕？",
+            "如果面試官問「你的 AI 準確率八成，夠不夠」，你會怎麼用抓到瑕疵的比例和誤報來回答？",
+        ),
+        "wrapup": (
+            "把品檢單和「抓到幾成瑕疵、誤報幾個」寫進 AI 學習卡，再寫一句「我們部門可以用在哪一關檢查」。",
+            "把準確率和抓到瑕疵的比例都寫進自主學習紀錄，記下「準確率為什麼會騙人」。",
+            "把品檢單、模型檔和考試結果放進作品集，寫清楚門檻怎麼選。",
+        ),
+    },
 }
 
 
@@ -373,6 +390,112 @@ class _CK:
         except Exception:
             pass
         return count
+
+    # ================= 共用：訓練進度條 =================
+    def fit_bar(self, 遍數, 名稱="訓練"):
+        """Keras 訓練進度條（只用標準庫）：model.fit(..., verbose=0, callbacks=[ck.fit_bar(20, "腰果品檢")])"""
+        import keras
+        ck = self
+
+        class _Bar(keras.callbacks.Callback):
+            def on_train_begin(self, logs=None):
+                self.t0 = time.time()
+
+            def on_epoch_end(self, epoch, logs=None):
+                n = epoch + 1
+                used = time.time() - self.t0
+                left = used / n * (遍數 - n)
+                bar = "█" * int(20 * n / 遍數) + "░" * (20 - int(20 * n / 遍數))
+                acc = (logs or {}).get("accuracy")
+                print(f"\r⏳ {名稱} {bar} {n}/{遍數} 遍｜準確率 {acc:.2f}｜還要約 {int(left // 60)}:{int(left % 60):02d}  ",
+                      end="", flush=True)
+
+            def on_train_end(self, logs=None):
+                print(f"\n✔ {名稱}完成，花了 {time.time() - self.t0:.0f} 秒")
+        return _Bar()
+
+    # ================= 1-2 =================
+    def _imgs(self, c, kind, n, off=0, size=224):
+        from PIL import Image
+        root = os.path.join(DATA_DIR, "visa_n2", c, kind)
+        fs = sorted(os.listdir(root))[off:off + n]
+        return np.stack([np.array(Image.open(os.path.join(root, f)).convert("RGB").resize((size, size))) for f in fs]).astype("float32")
+
+    def cashew_photos(self):
+        """腰果品檢：練習題（良品 100＋瑕疵 40，良品在前）、考試題另外留著（良品 50＋瑕疵 20）。"""
+        good = self._imgs("cashew", "good", 100)
+        bad = self._imgs("cashew", "bad", 40)
+        self._exam = (np.concatenate([self._imgs("cashew", "good", 50, 100), self._imgs("cashew", "bad", 20, 40)]),
+                      np.r_[np.zeros(50), np.ones(20)].astype(int))
+        X = np.concatenate([good, bad])
+        print(f"✔ 練習題：良品 {len(good)} 張＋瑕疵 {len(bad)} 張（良品排在前面）")
+        print(f"✔ 考試題：良品 50 張＋瑕疵 20 張（先收起來，訓練時不給 AI 看）")
+        print("照片的形狀（張數, 高, 寬, 顏色）：", X.shape)
+        show = [0, 1, 2, 3, 100, 101, 102, 103]
+        self._grid([X[i].astype("uint8") for i in show], ["良品"] * 4 + ["瑕疵"] * 4, ["#388E3C"] * 4 + ["#E53935"] * 4,
+                   cols=8, size=1.8, suptitle="腰果：上排良品、下排瑕疵（你看得出來哪裡壞嗎？）")
+        return X, len(good), len(bad)
+
+    def plot_history(self, h):
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(6, 2.6))
+        ax.plot(range(1, len(h.history["accuracy"]) + 1), h.history["accuracy"], color="#1E88E5", marker="o", ms=3)
+        ax.set_xlabel("訓練遍數"); ax.set_ylabel("練習題準確率"); ax.set_ylim(0, 1.05)
+        ax.set_title("越練越準？")
+        plt.tight_layout(); plt.show()
+
+    def exam(self, model, 門檻=0.5, show_wrong=True):
+        """用沒看過的考試題考 AI：準確率、抓到幾個瑕疵、誤報幾個。"""
+        X, y = self._exam
+        p = model.predict(X, verbose=0)[:, 0]
+        pred = (p >= 門檻).astype(int)
+        acc = float((pred == y).mean())
+        hit = int(((pred == 1) & (y == 1)).sum())
+        miss = int(((pred == 0) & (y == 1)).sum())
+        false = int(((pred == 1) & (y == 0)).sum())
+        ok = int(((pred == 0) & (y == 0)).sum())
+        self._last = dict(p=p, pred=pred, y=y, 門檻=門檻)
+        print(f"考試結果（門檻 {門檻}，分數 ≥ 門檻就判瑕疵）：")
+        print(f"  準確率：{acc:.2f}（70 題答對 {hit + ok} 題）")
+        print(f"  瑕疵 20 個，抓到 {hit} 個、漏掉 {miss} 個 → 抓到瑕疵的比例 {hit / 20:.2f}")
+        print(f"  良品 50 個，誤報 {false} 個（好的被當成壞的）")
+        print("\n          AI 說良品  AI 說瑕疵")
+        print(f"  真的良品    {ok:>3}       {false:>3}")
+        print(f"  真的瑕疵    {miss:>3}       {hit:>3}")
+        if show_wrong:
+            wrong = [i for i in range(len(y)) if pred[i] != y[i]][:8]
+            if wrong:
+                self._grid([X[i].astype("uint8") for i in wrong],
+                           [("漏掉的瑕疵" if y[i] else "誤報的良品") + f"\n分數 {p[i]:.2f}" for i in wrong],
+                           ["#E53935" if y[i] else "#E65100" for i in wrong], cols=8, size=1.8,
+                           suptitle="答錯的照片（紅＝漏掉的瑕疵、橘＝誤報的良品）")
+        return acc, hit, false
+
+    def export_qc(self, model, 檔名="腰果品檢單"):
+        """交出成果：品檢單（每一張的判定與分數）＋模型檔，打包成 zip。"""
+        import csv
+        import shutil
+        r = self._last
+        os.makedirs(檔名, exist_ok=True)
+        with open(os.path.join(檔名, "品檢單.csv"), "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["編號", "AI 判定", "瑕疵分數", "門檻", "要不要人工複檢"])
+            for i, (pp, pr) in enumerate(zip(r["p"], r["pred"])):
+                again = "要" if abs(pp - r["門檻"]) < 0.2 else ""
+                w.writerow([f"腰果{i + 1:03d}", "瑕疵" if pr else "良品", f"{pp:.2f}", r["門檻"], again])
+        model.save(os.path.join(檔名, "腰果品檢模型.keras"))
+        shutil.make_archive(檔名, "zip", 檔名)
+        n_again = sum(abs(pp - r["門檻"]) < 0.2 for pp in r["p"])
+        print(f"✔ 品檢單：{檔名}/品檢單.csv（{len(r['p'])} 筆，Excel 打得開）")
+        print(f"  其中分數接近門檻、建議人工複檢的：{n_again} 筆")
+        print(f"✔ 模型檔：{檔名}/腰果品檢模型.keras（下次直接載入，不用重新訓練）")
+        print(f"✔ 打包好了：{檔名}.zip（左邊「檔案」圖示裡，按右鍵下載）")
+        try:
+            from google.colab import files
+            files.download(f"{檔名}.zip")
+        except Exception:
+            pass
+        return n_again
 
 
 ck = _CK()
