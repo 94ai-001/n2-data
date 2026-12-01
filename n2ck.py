@@ -3,7 +3,7 @@
 學員不用看懂。由筆記本步驟 0 自動下載。
 資料：Amazon VisA 精簡修改版（CC BY 4.0），https://registry.opendata.aws/visa/
 """
-__version__ = "0.1.2"
+__version__ = "0.1.4"
 
 import json
 import os
@@ -120,6 +120,40 @@ TEXT = {
             "把熱力圖（CNN vs 遷移學習）貼進 AI 學習卡，寫一句「上線前，我會先檢查 AI 看哪裡」。",
             "把熱力圖和成績單寫進自主學習紀錄，記下「AI 為什麼會偷看亮度」。",
             "把熱力圖、成績單和品檢單放進作品集，寫清楚你怎麼發現 AI 偷看亮度、怎麼修好。",
+        ),
+    },
+    "N2C1U6": {
+        "intro": (
+            "想一想：新產品剛上線，還沒出過包，你要怎麼知道哪一件「怪怪的」？今天只看正常的，就能抓異常。",
+            "想一想：每天走同一條路上學，哪天多了一個坑，你一眼就看得出來，為什麼？",
+            "面試時被問「完全沒有瑕疵資料，AI 還能品檢嗎」，今天的異常偵測就是答案。",
+        ),
+        "discover": (
+            "你的工作上，哪一件事「正常的樣子很多、出錯的例子很少」？如果用今天的方法，門檻你會怎麼定？",
+            "門檻放在良品分數的中間，為什麼誤報滿天飛？用「良品最不像的那一張」當門檻，好處和代價是什麼？",
+            "如果面試官問「沒有瑕疵照片怎麼做品檢」，你會怎麼用今天的分數分布圖和成績單回答？",
+        ),
+        "wrapup": (
+            "把分數分布圖和異常清單貼進 AI 學習卡，寫一句「我們部門哪一件新業務可以先這樣把關」。",
+            "把分數分布圖寫進自主學習紀錄，用「每天走同一條路」說明異常偵測。",
+            "把異常清單、分數分布圖和成績單放進作品集，寫清楚門檻怎麼定、誤報怎麼控制。",
+        ),
+    },
+    "N2C1HW": {
+        "intro": (
+            "作業 1：把第 1 章的招式用在新商品上，做一張可以給主管看的品檢報告卡。",
+            "作業 1：把第 1 章的招式用在新商品上，做一份放進學習歷程的品檢報告。",
+            "作業 1：把第 1 章的招式用在新商品上，做一份放進作品集的品檢報告。",
+        ),
+        "discover": (
+            "如果要把今天的品檢站用在你們部門，你會先用在哪一關？選哪一招？為什麼？",
+            "這一章哪一招最讓你驚訝？用電路板的成績單說明你為什麼選這一招。",
+            "用一段話向面試官介紹你的品檢站：用了哪一招、成績多少、怎麼確認 AI 學對了。",
+        ),
+        "wrapup": (
+            "把「品檢報告卡.pdf」交給主管或放進 AI 學習卡，第 1 章完成！",
+            "把「品檢報告卡.pdf」放進學習歷程檔案，第 1 章完成！",
+            "把「品檢報告卡.pdf」放進作品集，第 1 章完成！",
         ),
     },
 }
@@ -523,7 +557,8 @@ class _CK:
         idx = list(range(50, 50 + n))
         H = self._cam(model, X[idx])
         root = os.path.join(DATA_DIR, "visa_n2", self._product, "mask")
-        fs = sorted(os.listdir(root))[40:40 + n]
+        allf = sorted(os.listdir(root))
+        fs = [allf[j] for j in getattr(self, "_mask_idx", range(40, 60))[:n]] if self._n_bad == 40 and hasattr(self, "_mask_idx") else allf[40:40 + n]
         M = [np.array(Image.open(os.path.join(root, f)).convert("L").resize((224, 224))) > 0 for f in fs]
         show = getattr(self, "_exam_raw", X)
         fig, axes = plt.subplots(1, n, figsize=(n * 1.9, 2.3))
@@ -588,6 +623,191 @@ class _CK:
         fig.suptitle(f"考試題瑕疵第 {看第幾張} 張：AI 看哪裡？", fontsize=11)
         plt.tight_layout(); plt.show()
 
+
+    # ================= 1-6 =================
+    def good_photos(self, c="chewinggum", n_good=100):
+        """只有良品：練習題只有良品；考試題照舊（良品 50＋瑕疵 20，先收起來）。"""
+        good = self._imgs(c, "good", n_good)
+        self._exam = (np.concatenate([self._imgs(c, "good", 50, 100), self._imgs(c, "bad", 20, 40)]),
+                      np.r_[np.zeros(50), np.ones(20)].astype(int))
+        self._product, self._n_bad = c, 0
+        self.__dict__.pop("_exam_raw", None)
+        self.__dict__.pop("_mask_idx", None)
+        print(f"✔ 練習題：良品 {len(good)} 張（一張瑕疵照片也沒有）")
+        print("✔ 考試題：良品 50 張＋瑕疵 20 張（先收起來，訓練時不給 AI 看）")
+        self._grid([g.astype("uint8") for g in good[:8]], ["良品"] * 8, ["#388E3C"] * 8, cols=8, size=1.8,
+                   suptitle=f"{PRODUCT[c]}：只有良品照片")
+        return good
+
+    def ae_check(self, ae, X_good):
+        """自編碼器：重畫得越不像，越可能是瑕疵。門檻＝練習良品裡最大的重畫差距。"""
+        e = ((ae.predict(self.small(self._exam[0]), verbose=0) - self.small(self._exam[0])) ** 2).mean(axis=(1, 2, 3))
+        g = ((ae.predict(self.small(X_good), verbose=0) - self.small(X_good)) ** 2).mean(axis=(1, 2, 3))
+        t = float(g.max())
+        return self._judge(e, t, "自編碼器（重畫差距）")
+
+    def small(self, X):
+        """縮成 128 × 128、顏色 0～1（自編碼器用）。"""
+        from PIL import Image
+        return np.stack([np.array(Image.fromarray(np.asarray(x).astype("uint8")).resize((128, 128)), "float32") for x in X]) / 255
+
+    def _judge(self, score, t, 名稱):
+        y = self._exam[1]
+        pred = (score >= t).astype(int)
+        acc = float((pred == y).mean()); hit = int(((pred == 1) & (y == 1)).sum()); false = int(((pred == 1) & (y == 0)).sum())
+        print(f"門檻 {t:.3g}（分數 ≥ 門檻就判異常）")
+        print(f"考試：準確率 {acc:.2f}｜瑕疵 20 個抓到 {hit} 個｜誤報 {false} 個\n")
+        self.scoreboard(名稱, acc, hit, false)
+        self._last = dict(p=score, pred=pred, y=y, 門檻=t)
+        return acc, hit, false
+
+    def eye(self):
+        """1-1 前輩的眼睛：MobileNetV2 去掉最後一層，把照片變成 1280 個特徵數字。"""
+        import keras
+        from keras.applications import MobileNetV2
+        full = MobileNetV2(weights="imagenet")
+        e = keras.Model(full.input, full.layers[-2].output)
+        return lambda X: e.predict(np.asarray(X, "float32") / 127.5 - 1, verbose=0)
+
+    def odd_scores(self, 眼睛, X_good):
+        """不像分數：和每一張良品比，最像的那一張有多遠。越大越不像正常。"""
+        Fg = 眼睛(X_good)
+        Fe = 眼睛(self._exam[0])
+        Dg = np.linalg.norm(Fg[:, None] - Fg[None], axis=2)
+        np.fill_diagonal(Dg, np.inf)
+        self._good_score = Dg.min(1)
+        self._exam_score = np.linalg.norm(Fe[:, None] - Fg[None], axis=2).min(1)
+        print(f"✔ 良品練習題的不像分數：最小 {self._good_score.min():.1f}、中間 {np.median(self._good_score):.1f}、最大 {self._good_score.max():.1f}")
+        return self._good_score
+
+    def odd_judge(self, 門檻, 名稱=None):
+        """用門檻判異常，畫出分數分布：綠＝良品、紅＝瑕疵（考試題）、黑線＝門檻。"""
+        import matplotlib.pyplot as plt
+        e, y = self._exam_score, self._exam[1]
+        fig, ax = plt.subplots(figsize=(7, 2.8))
+        bins = np.linspace(min(e.min(), self._good_score.min()), max(e.max(), self._good_score.max()), 30)
+        ax.hist(e[y == 0], bins=bins, alpha=0.7, color="#388E3C", label="考試良品")
+        ax.hist(e[y == 1], bins=bins, alpha=0.7, color="#E53935", label="考試瑕疵")
+        ax.axvline(門檻, color="black", ls="--", label=f"門檻 {門檻:.1f}")
+        ax.set_xlabel("不像分數（越大越不像良品）"); ax.set_ylabel("張數"); ax.legend(fontsize=8)
+        ax.set_title("黑線右邊＝判成異常")
+        plt.tight_layout(); plt.show()
+        return self._judge(e, 門檻, 名稱 or f"只學良品（門檻{門檻:.1f}）")
+
+    def export_odd(self, 檔名="口香糖異常清單"):
+        """交出成果：異常清單（每一張的不像分數、判定）＋被抓出來的照片，打包成 zip。"""
+        import csv
+        import shutil
+        from PIL import Image
+        r = self._last
+        if os.path.exists(檔名):
+            shutil.rmtree(檔名)
+        os.makedirs(os.path.join(檔名, "異常照片"), exist_ok=True)
+        name = PRODUCT[self._product]
+        with open(os.path.join(檔名, "異常清單.csv"), "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["編號", "AI 判定", "不像分數", "門檻"])
+            for i, (pp, pr) in enumerate(zip(r["p"], r["pred"])):
+                w.writerow([f"{name}{i + 1:03d}", "異常" if pr else "正常", f"{pp:.2f}", f"{r['門檻']:.2f}"])
+                if pr:
+                    Image.fromarray(self._exam[0][i].astype("uint8")).save(os.path.join(檔名, "異常照片", f"{name}{i + 1:03d}.jpg"))
+        shutil.make_archive(檔名, "zip", 檔名)
+        n = int(r["pred"].sum())
+        print(f"✔ 異常清單：{檔名}/異常清單.csv（{len(r['p'])} 筆，Excel 打得開）")
+        print(f"✔ 判成異常的照片：{n} 張，放在 {檔名}/異常照片/")
+        print(f"✔ 打包好了：{檔名}.zip（左邊「檔案」圖示裡，按右鍵下載）")
+        try:
+            from google.colab import files
+            files.download(f"{檔名}.zip")
+        except Exception:
+            pass
+        return n
+
+
+    # ================= 作業 1 =================
+    CH1 = [("N2C1U1", "1-1 商品種類分不清？現成 AI 模型先分類"), ("N2C1U2", "1-2 好壞全靠人眼？CNN 幫你判瑕疵"),
+           ("N2C1U3", "1-3 新品又要重教？遷移學習快速學會"), ("N2C1U4", "1-4 瑕疵照片太少？增強合成變出樣本"),
+           ("N2C1U5", "1-5 AI 說不良卻不說哪？熱力圖指出來"), ("N2C1U6", "1-6 只有良品照片？學會正常就能抓異常")]
+
+    def gate(self):
+        """作業閘門：檢查第 1 章每一節有沒有完成（沒完成也可以先寫作業，只是提醒）。"""
+        print("🚪 第 1 章進度檢查")
+        left = 0
+        for u, name in self.CH1:
+            n = sum(1 for k in self.prog if k.startswith(u + "-"))
+            ok = f"{u}-09" in self.prog
+            left += not ok
+            print(f"  {'✔' if ok else '□'} {name}（完成 {n} 項）")
+        print("\n🎉 第 1 章全部完成，開始寫作業！" if left == 0 else
+              f"\n還有 {left} 節沒完成。可以先寫作業，但建議回去補完，報告卡的學習歷程才會完整。")
+        return left
+
+    def homework_photos(self, c="pcb1"):
+        """作業照片：良品、瑕疵各自打亂後再分練習題和考試題（不讓前後拍的照片偷偷不一樣）。"""
+        good, bad = self._imgs(c, "good", 150), self._imgs(c, "bad", 60)
+        r = np.random.default_rng(94)
+        gi, bi = r.permutation(150), r.permutation(60)
+        X = np.concatenate([good[gi[:100]], bad[bi[:40]]])
+        self._exam = (np.concatenate([good[gi[100:]], bad[bi[40:]]]), np.r_[np.zeros(50), np.ones(20)].astype(int))
+        self._product, self._n_bad = c, 40
+        self._mask_idx = bi[40:]
+        self.__dict__.pop("_exam_raw", None)
+        print(f"✔ {PRODUCT[c]}：練習題 良品 100＋瑕疵 40；考試題 良品 50＋瑕疵 20（先收起來）")
+        self._grid([X[i].astype("uint8") for i in [0, 1, 2, 3, 100, 101, 102, 103]], ["良品"] * 4 + ["瑕疵"] * 4,
+                   ["#388E3C"] * 4 + ["#E53935"] * 4, cols=8, size=1.8, suptitle=f"{PRODUCT[c]}：前四張良品、後四張瑕疵")
+        return X, 100, 40
+
+    def report_card(self, 我的選擇, 檔名="品檢報告卡"):
+        """品檢報告卡（PDF）：第 1 頁成績單＋熱力圖，第 2 頁學習歷程。"""
+        import matplotlib.pyplot as plt
+        from matplotlib.backends.backend_pdf import PdfPages
+        board = sorted(getattr(self, "_board", []), key=lambda r: (-r[2], r[3]))
+        H, M = getattr(self, "_heat", (None, None))
+        who = self.persona + (f"｜{self.nick}" if self.nick else "")
+        with PdfPages(f"{檔名}.pdf") as pdf:
+            fig = plt.figure(figsize=(8.27, 11.69))
+            fig.text(0.5, 0.95, "AI 照片品檢報告卡", ha="center", fontsize=22, weight="bold")
+            fig.text(0.5, 0.92, f"{COURSE}｜作業 1｜{who}｜{time.strftime('%Y-%m-%d')}", ha="center", fontsize=9)
+            fig.text(0.08, 0.87, f"商品：{PRODUCT[self._product]}　考試題：良品 50＋瑕疵 20", fontsize=12)
+            fig.text(0.08, 0.84, f"我選的做法：{我的選擇}", fontsize=12, color="#1565C0", weight="bold")
+            ax = fig.add_axes([0.08, 0.55, 0.84, 0.26]); ax.axis("off")
+            rows = [[n, f"{a:.2f}", f"{h}/20", f"{f}"] for n, a, h, f in board]
+            tb = ax.table(cellText=rows, colLabels=["做法", "準確率", "抓到瑕疵", "誤報"], loc="upper center", cellLoc="center")
+            tb.scale(1, 1.6); tb.set_fontsize(10)
+            for (i, j), cell in tb.get_celld().items():
+                if i > 0 and rows[i - 1][0] == 我的選擇:
+                    cell.set_facecolor("#E3F2FD")
+            if H is not None:
+                raw = getattr(self, "_exam_raw", self._exam[0])
+                for k in range(min(4, len(H))):
+                    a = fig.add_axes([0.08 + k * 0.215, 0.3, 0.2, 0.2])
+                    a.imshow(raw[50 + k].astype("uint8")); a.imshow(H[k], cmap="jet", alpha=0.5, vmin=0, vmax=1)
+                    a.contour(M[k], levels=[0.5], colors="lime"); a.axis("off"); a.set_title(f"瑕疵 {k + 1}", fontsize=8)
+                fig.text(0.08, 0.27, "熱力圖：紅＝AI 最在意、綠圈＝真正的瑕疵", fontsize=9)
+            fig.text(0.08, 0.06, ATTRIBUTION, fontsize=6, wrap=True)
+            fig.text(0.92, 0.03, BRAND, fontsize=7, ha="right", color="gray")
+            pdf.savefig(fig); plt.close(fig)
+            fig = plt.figure(figsize=(8.27, 11.69))
+            fig.text(0.5, 0.95, "第 1 章學習歷程", ha="center", fontsize=20, weight="bold")
+            y = 0.89
+            for u, name in self.CH1 + [("N2C1HW", "作業 1 打造我的 AI 照片品檢站")]:
+                recs = [v for k, v in self.prog.items() if k.startswith(u + "-")]
+                first = min((r["first"] for r in recs), default="（還沒做）")
+                note = self.prog.get(f"{u}-09" if u != "N2C1HW" else "N2C1HW-08", {}).get("value", "")
+                fig.text(0.08, y, name, fontsize=11, weight="bold")
+                fig.text(0.08, y - 0.022, f"學習日期：{first[:10]}　完成 {len(recs)} 項", fontsize=9, color="gray")
+                fig.text(0.08, y - 0.045, "我的發現：" + (note[:60] + ("…" if len(note) > 60 else "") if note else "（還沒寫）"), fontsize=9)
+                y -= 0.11
+            fig.text(0.92, 0.03, BRAND, fontsize=7, ha="right", color="gray")
+            pdf.savefig(fig); plt.close(fig)
+        print(f"✔ 品檢報告卡：{檔名}.pdf（2 頁：成績單＋熱力圖、學習歷程）")
+        try:
+            from google.colab import files
+            files.download(f"{檔名}.pdf")
+        except Exception:
+            pass
+        return f"{檔名}.pdf"
+
     # ================= 共用：訓練進度條 =================
     def fit_bar(self, 遍數, 名稱="訓練"):
         """Keras 訓練進度條（只用標準庫）：model.fit(..., verbose=0, callbacks=[ck.fit_bar(20, "腰果品檢")])"""
@@ -604,7 +824,8 @@ class _CK:
                 left = used / n * (遍數 - n)
                 bar = "█" * int(20 * n / 遍數) + "░" * (20 - int(20 * n / 遍數))
                 acc = (logs or {}).get("accuracy")
-                print(f"\r⏳ {名稱} {bar} {n}/{遍數} 遍｜準確率 {acc:.2f}｜還要約 {int(left // 60)}:{int(left % 60):02d}  ",
+                show = f"準確率 {acc:.2f}" if acc is not None else f"重畫差距 {(logs or {}).get('loss', 0):.4f}"
+                print(f"\r⏳ {名稱} {bar} {n}/{遍數} 遍｜{show}｜還要約 {int(left // 60)}:{int(left % 60):02d}  ",
                       end="", flush=True)
 
             def on_train_end(self, logs=None):
@@ -631,6 +852,7 @@ class _CK:
                       np.r_[np.zeros(50), np.ones(20)].astype(int))
         self._product = c
         self._n_bad = n_bad
+        self.__dict__.pop("_mask_idx", None)
         self.__dict__.pop("_exam_raw", None)
         X = np.concatenate([good, bad])
         print(f"✔ 練習題：良品 {len(good)} 張＋瑕疵 {len(bad)} 張（良品排在前面）")
