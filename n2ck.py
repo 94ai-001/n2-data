@@ -3,7 +3,7 @@
 學員不用看懂。由筆記本步驟 0 自動下載。
 資料：Amazon VisA 精簡修改版（CC BY 4.0），https://registry.opendata.aws/visa/
 """
-__version__ = "0.1.4"
+__version__ = "0.2.0"
 
 import json
 import os
@@ -154,6 +154,125 @@ TEXT = {
             "把「品檢報告卡.pdf」交給主管或放進 AI 學習卡，第 1 章完成！",
             "把「品檢報告卡.pdf」放進學習歷程檔案，第 1 章完成！",
             "把「品檢報告卡.pdf」放進作品集，第 1 章完成！",
+        ),
+    },
+    "N2C2U1": {
+        "intro": (
+            "想一想：你的工作有沒有「很少出錯、所以沒有練習材料」的情況？今天學自己做出有答案的練習題。",
+            "想一想：考前沒有考古題，你會不會自己出題給自己練？今天讓程式幫你出題。",
+            "面試時被問「沒有標記資料怎麼訓練」，今天的「自己做壞片＋答案卷」就是答案。",
+        ),
+        "discover": (
+            "你的工作上，哪一種錯誤可以「自己做出來」當練習材料？答案卷要記哪些欄位？",
+            "畫面大小寫反時，影片為什麼打不開？你怎麼確認寫出來的影片是好的？",
+            "如果面試官問「你的訓練資料從哪裡來」，你會怎麼用今天的壞片和答案卷回答？",
+        ),
+        "wrapup": (
+            "把練習影片和答案卷放進 AI 學習卡，寫一句「我們部門可以這樣自己出練習題」。",
+            "把壞片時間軸放進自主學習紀錄，記下 VideoWriter 寬高寫反的教訓。",
+            "把壞片產生器和答案卷放進作品集，寫清楚四種壞法怎麼做。",
+        ),
+    },
+    "N2C2U2": {
+        "intro": (
+            "想一想：店裡的螢幕黑掉一秒，有人發現嗎？今天讓程式一秒都不漏。",
+            "想一想：亮度是一個數字，電腦怎麼用它判斷「黑掉了」？",
+            "面試時被問「最簡單的影片 QC 怎麼做」，今天的亮度門檻就是起點。",
+        ),
+        "discover": (
+            "你的工作上，哪一種「一個數字就能判斷」的異常可以先用門檻抓？門檻怎麼定？",
+            "門檻 30 為什麼把夜景也當黑畫面？你怎麼從曲線圖挑門檻？",
+            "如果面試官問「門檻怎麼定才不會誤報」，你會怎麼用今天的亮度曲線回答？",
+        ),
+        "wrapup": (
+            "把亮度曲線和成績單貼進 AI 學習卡，寫一句「我們哪一台螢幕可以這樣監控」。",
+            "把亮度曲線寫進自主學習紀錄，說明夜景為什麼被誤判。",
+            "把黑畫面偵測器和成績單放進作品集，寫清楚門檻怎麼選。",
+        ),
+    },
+    "N2C2U3": {
+        "intro": (
+            "想一想：同一個標準套在不同情況，會不會冤枉人？今天的模糊偵測就會遇到。",
+            "想一想：照片拍糊了，電腦怎麼知道？今天學「銳利分數」。",
+            "面試時被問「固定門檻不好用怎麼辦」，今天的「跟前後比」就是答案。",
+        ),
+        "discover": (
+            "你的工作上，有沒有「每個人標準不一樣，要跟他自己平常比」的情況？",
+            "為什麼柔焦的蠟燭廣告會被當成模糊？「跟前 2 秒比」怎麼解決？",
+            "如果面試官問「固定門檻和相對門檻差在哪」，你會怎麼用今天的成績單回答？",
+        ),
+        "wrapup": (
+            "把銳利分數曲線貼進 AI 學習卡，寫一句「我們哪一個指標應該跟自己平常比」。",
+            "把銳利分數曲線寫進自主學習紀錄，記下「跟前後比」的想法。",
+            "把模糊偵測器和成績單放進作品集，說明固定門檻和相對門檻的差別。",
+        ),
+    },
+    "N2C2U4": {
+        "intro": (
+            "想一想：同一份考卷考兩次，第二次高分算真的會嗎？今天的 CNN 就會考出假高分。",
+            "想一想：雜訊和花屏，你怎麼分？AI 又要看哪裡？",
+            "面試時被問「怎麼確認模型不是死背」，今天的「換一支沒看過的影片」就是答案。",
+        ),
+        "discover": (
+            "你的工作上，有沒有「考自己出的題當然會」的陷阱？你會怎麼找一份真正沒看過的考題？",
+            "同一支影片考 0.99、換一支掉到 0.17，為什麼？「看前後格的差」為什麼有用？",
+            "如果面試官問「你的模型換場景還準嗎」，你會怎麼用今天的逐格成績單回答？",
+        ),
+        "wrapup": (
+            "把逐格成績單貼進 AI 學習卡，寫一句「換場景之前，我會先用沒看過的資料考」。",
+            "把逐格成績單寫進自主學習紀錄，說明為什麼要看前後格的差。",
+            "把逐格 CNN 和成績單放進作品集，寫清楚怎麼避免假高分。",
+        ),
+    },
+    "N2C2U5": {
+        "intro": (
+            "想一想：你的工作有沒有一直流過眼前、看久就漏的東西？今天讓 AI 盯輸送帶。",
+            "想一想：影片其實就是一張一張照片，第 1 章的模型能不能直接用？",
+            "面試時被問「照片模型怎麼接到產線」，今天的逐格偵測＋冷卻時間就是答案。",
+        ),
+        "discover": (
+            "你的工作上，哪一條「流水線」可以加一個 AI 檢查框？要怎麼避免同一件一直報？",
+            "照片考 18/20，影片只抓到 5/8，差在哪裡？冷卻時間有什麼用？",
+            "如果面試官問「照片模型上產線要注意什麼」，你會怎麼用今天的時間軸回答？",
+        ),
+        "wrapup": (
+            "把輸送帶瑕疵清單貼進 AI 學習卡，寫一句「我們哪一條流程可以加檢查框」。",
+            "把時間軸寫進自主學習紀錄，記下照片和影片成績的差別。",
+            "把瑕疵清單和截圖放進作品集，寫清楚感測器和冷卻時間的設計。",
+        ),
+    },
+    "N2C2U6": {
+        "intro": (
+            "想一想：你每天要交的報表，有沒有一半時間花在整理格式？今天一鍵產出。",
+            "想一想：給老闆看的報告，第一眼要看到什麼？",
+            "面試時被問「你的 AI 怎麼交付成果」，今天的一頁 QC 報告就是答案。",
+        ),
+        "discover": (
+            "你的工作上，哪一份報告可以「一鍵產出」？老闆第一眼最想看到哪一個數字？",
+            "手寫 QC 報告和一鍵報告，差在哪裡？報告為什麼要「一頁就懂」？",
+            "如果面試官問「你怎麼把多個模型串成系統」，你會怎麼用今天的流程和報告回答？",
+        ),
+        "wrapup": (
+            "把 QC 報告貼進 AI 學習卡，寫一句「我們部門哪一份報告可以自動化」。",
+            "把 QC 報告放進自主學習紀錄，記下三種檢查怎麼串起來。",
+            "把 QC 報告和流程圖放進作品集，這是你的第一套 AI 品檢系統。",
+        ),
+    },
+    "N2C2HW": {
+        "intro": (
+            "作業 2：把第 2 章的檢查串起來，交出一份可以給主管看的影片 QC 報告。",
+            "作業 2：把第 2 章的檢查串起來，交出一份放進學習歷程的影片 QC 報告。",
+            "作業 2：把第 2 章的檢查串起來，交出一份放進作品集的影片 QC 報告。",
+        ),
+        "discover": (
+            "如果要把今天的影片 QC 小幫手用在你們部門，你會先檢查哪一種影片？用哪幾種檢查？",
+            "這一章哪一招最讓你驚訝？用作業影片的成績說明你為什麼這樣組合。",
+            "用一段話向面試官介紹你的影片 QC 小幫手：串了哪些檢查、成績多少、報告長什麼樣子。",
+        ),
+        "wrapup": (
+            "把「影片QC報告卡.pdf」交給主管或放進 AI 學習卡，第 2 章完成！",
+            "把「影片QC報告卡.pdf」放進學習歷程檔案，第 2 章完成！",
+            "把「影片QC報告卡.pdf」放進作品集，第 2 章完成！",
         ),
     },
 }
@@ -646,11 +765,6 @@ class _CK:
         t = float(g.max())
         return self._judge(e, t, "自編碼器（重畫差距）")
 
-    def small(self, X):
-        """縮成 128 × 128、顏色 0～1（自編碼器用）。"""
-        from PIL import Image
-        return np.stack([np.array(Image.fromarray(np.asarray(x).astype("uint8")).resize((128, 128)), "float32") for x in X]) / 255
-
     def _judge(self, score, t, 名稱):
         y = self._exam[1]
         pred = (score >= t).astype(int)
@@ -807,6 +921,451 @@ class _CK:
         except Exception:
             pass
         return f"{檔名}.pdf"
+
+
+    # ================= 第 2 章：影片 =================
+    VIDEO_URL = "https://github.com/94ai-001/n2-data/releases/download/v2/video_n2_v1.zip"
+
+    def video_dir(self):
+        """課程影片：第一次自動下載，之後直接用。"""
+        root = os.path.join(DATA_DIR, "video_n2")
+        if not os.path.exists(os.path.join(root, "README.txt")):
+            os.makedirs(DATA_DIR, exist_ok=True)
+            z = os.path.join(DATA_DIR, "video_n2_v1.zip")
+            print("⏳ 第一次使用：下載課程影片…")
+            urllib.request.urlretrieve(self.VIDEO_URL, z)
+            with zipfile.ZipFile(z) as f:
+                f.extractall(DATA_DIR)
+            os.remove(z)
+        return root
+
+    def video(self, 名稱):
+        """讀影片：傳回 (所有畫格, 每秒幾格)。畫格是 numpy 陣列（格數, 高, 寬, 3），顏色 RGB。"""
+        import cv2
+        path = 名稱 if os.path.exists(名稱) else os.path.join(self.video_dir(), 名稱)
+        cap = cv2.VideoCapture(path)
+        fps = cap.get(cv2.CAP_PROP_FPS) or 15
+        frames = []
+        while True:
+            ok, f = cap.read()
+            if not ok:
+                break
+            frames.append(cv2.cvtColor(f, cv2.COLOR_BGR2RGB))
+        cap.release()
+        if not frames:
+            print(f"⚠ 讀不到任何畫格：{os.path.basename(path)}（檔案壞了，或寫入時畫面大小不對）")
+            return np.zeros((0, 1, 1, 3), np.uint8), fps
+        frames = np.stack(frames)
+        print(f"✔ {os.path.basename(path)}：{len(frames)} 格、每秒 {fps:.0f} 格、長度 {len(frames) / fps:.1f} 秒、畫面 {frames.shape[2]}×{frames.shape[1]}")
+        return frames, fps
+
+    def show_frames(self, frames, fps, 秒數清單, 標題=""):
+        """看影片裡幾個時間點的畫面。"""
+        if len(frames) == 0:
+            print("⚠ 影片沒有任何畫格，沒辦法顯示。請回到上一步檢查。")
+            return
+        idx = [min(int(s * fps), len(frames) - 1) for s in 秒數清單]
+        self._grid([frames[i] for i in idx], [f"{s:.1f} 秒" for s in 秒數清單], cols=len(idx), size=2.4, suptitle=標題)
+
+    def timeline(self, fps, 答案卷=None, 偵測=None, 長度=None, 標題="時間軸"):
+        """時間軸：上排答案卷（哪幾秒真的壞了）、下排程式抓到的。"""
+        import matplotlib.pyplot as plt
+        colors = {"黑畫面": "#212121", "模糊": "#1E88E5", "雜訊": "#8E24AA", "花屏": "#E65100", "雜訊花屏": "#AB47BC", "瑕疵品": "#E53935", "異常": "#E53935"}
+        fig, ax = plt.subplots(figsize=(9, 1.8 if 偵測 is None else 2.4))
+        rows = [("答案卷", 答案卷 or [])] + ([("程式抓到", 偵測)] if 偵測 is not None else [])
+        for r, (name, segs) in enumerate(rows):
+            for s in segs:
+                ax.broken_barh([(s["開始"], max(s["結束"] - s["開始"], 0.15))], (len(rows) - 1 - r - 0.35, 0.7),
+                               color=colors.get(s.get("種類", ""), "#757575"))
+        ax.set_yticks(range(len(rows))); ax.set_yticklabels([n for n, _ in rows][::-1])
+        ax.set_xlim(0, 長度 or max([s["結束"] for _, segs in rows for s in segs] + [1]))
+        ax.set_xlabel("秒"); ax.set_title(標題)
+        hs = [plt.Rectangle((0, 0), 1, 1, color=c) for k, c in colors.items() if any(s.get("種類") == k for _, segs in rows for s in segs)]
+        ls = [k for k, c in colors.items() if any(s.get("種類") == k for _, segs in rows for s in segs)]
+        if hs:
+            ax.legend(hs, ls, fontsize=7, loc="upper right", ncol=len(ls))
+        plt.tight_layout(); plt.show()
+
+    def segments(self, flags, fps, 種類="異常", 最少格數=1):
+        """把每一格的 True/False 變成「從幾秒到幾秒」的段落；少於最少格數的段落不算。"""
+        segs, start = [], None
+        for i, v in enumerate(list(flags) + [False]):
+            if v and start is None:
+                start = i
+            if not v and start is not None:
+                if i - start >= 最少格數:
+                    segs.append({"開始": round(start / fps, 2), "結束": round(i / fps, 2), "種類": 種類})
+                start = None
+        return segs
+
+    def merge(self, 段落, 間隔=0.5):
+        """同一種問題、間隔不到幾秒的段落合成一段（報告比較好讀）。"""
+        out = []
+        for s in sorted(段落, key=lambda s: (s["種類"], s["開始"])):
+            if out and out[-1]["種類"] == s["種類"] and s["開始"] - out[-1]["結束"] < 間隔:
+                out[-1]["結束"] = max(out[-1]["結束"], s["結束"])
+            else:
+                out.append(dict(s))
+        return sorted(out, key=lambda s: s["開始"])
+
+    def score_segments(self, 答案卷, 偵測, 名稱="", 種類=None):
+        """對答案：答案卷的每一段有沒有被抓到（時間有重疊就算）；誤報秒數＝抓到、但答案卷沒有壞的秒數。"""
+        ans = [a for a in 答案卷 if 種類 is None or a["種類"] == 種類]
+        hit = sum(any(d["開始"] < a["結束"] and a["開始"] < d["結束"] for d in 偵測) for a in ans)
+        false = 0.0
+        for d in 偵測:
+            cut = sum(max(0, min(d["結束"], a["結束"]) - max(d["開始"], a["開始"])) for a in ans)
+            false += max(0, d["結束"] - d["開始"] - cut)
+        false = round(false, 1)
+        print(f"📋 對答案：{種類 or '壞掉的段落'} {len(ans)} 段，抓到 {hit} 段；誤報 {false} 秒（沒壞卻被說壞）")
+        self._seg_board = [r for r in getattr(self, "_seg_board", []) if r[0] != 名稱] + [(名稱, len(ans), hit, false)]
+        import unicodedata
+        pad = lambda t, w: t + " " * max(0, w - sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in t))
+        print("\n📊 影片成績單（同一支影片、同一份答案卷）")
+        print("  " + pad("做法", 26) + "抓到幾段   誤報秒數")
+        for n, na, h, f in self._seg_board:
+            print("  " + pad(n, 26) + f"{h:>3}/{na:<5}  {f:>6}")
+        return hit, false
+
+    # ================= 2-1 做壞片 =================
+    def playlist(self, 名稱清單):
+        """看板播放清單：好幾支廣告片接在一起。"""
+        import io
+        import contextlib
+        parts = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            for n in 名稱清單:
+                f, fps = self.video(n)
+                parts.append(f)
+        frames = np.concatenate(parts)
+        print(f"✔ 看板播放清單：{'＋'.join(名稱清單)}，共 {len(frames)} 格、{len(frames) / fps:.1f} 秒")
+        return frames, fps
+
+    def make_bad(self, frames, fps, 壞法, 段數=6, 種子=94, 秒數範圍=(1.0, 2.0)):
+        """在影片裡隨機挑幾段弄壞，傳回（壞片, 答案卷）。答案卷：每一段從幾秒到幾秒、哪一種壞法。"""
+        rng = np.random.default_rng(種子)
+        bad = frames.copy()
+        names = list(壞法)
+        n = len(frames)
+        ans, used = [], np.zeros(n, bool)
+        tries = 0
+        while len(ans) < 段數 and tries < 500:
+            tries += 1
+            L = int(rng.uniform(*秒數範圍) * fps)
+            s = int(rng.integers(int(fps), n - L - int(fps)))
+            if used[max(0, s - int(fps)):s + L + int(fps)].any():
+                continue
+            kind = names[len(ans) % len(names)]
+            used[s:s + L] = True
+            for i in range(s, s + L):
+                bad[i] = 壞法[kind](frames[i])
+            ans.append({"開始": round(s / fps, 2), "結束": round((s + L) / fps, 2), "種類": kind})
+        ans.sort(key=lambda a: a["開始"])
+        print(f"✔ 弄壞了 {len(ans)} 段：" + "、".join(f"{a['種類']} {a['開始']:.1f}～{a['結束']:.1f} 秒" for a in ans))
+        return bad, ans
+
+    def save_answers(self, 答案卷, 檔名):
+        import csv
+        with open(檔名, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["開始秒數", "結束秒數", "種類"])
+            for a in 答案卷:
+                w.writerow([a["開始"], a["結束"], a["種類"]])
+        print(f"✔ 答案卷：{檔名}（{len(答案卷)} 段，Excel 打得開）")
+
+    def write_video(self, 檔名, frames, fps):
+        """寫出影片（2-1 學過的 VideoWriter，畫面大小要給 寬, 高）。"""
+        import cv2
+        h, w = frames.shape[1:3]
+        vw = cv2.VideoWriter(檔名, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+        for f in frames:
+            vw.write(cv2.cvtColor(f, cv2.COLOR_RGB2BGR))
+        vw.release()
+
+    def bad_video(self, 種子=94, 清單=("ad_candle.mp4", "ad_candle_night.mp4", "ad_nuts.mp4"), 段數=8, 種類=("黑畫面", "模糊", "雜訊", "花屏")):
+        """第 2 章共用：做一支有答案卷的壞片（黑畫面、模糊、雜訊、花屏各幾段）。"""
+        import io
+        import contextlib
+        import cv2
+        rng = np.random.default_rng(種子 + 1000)
+        def glitch(f):
+            g = f.copy()
+            h, w = g.shape[:2]
+            for _ in range(12):
+                y, x = int(rng.integers(0, h - 40)), int(rng.integers(0, w - 80))
+                g[y:y + 40, x:x + 80] = rng.integers(0, 255, 3)
+            return g
+        壞法 = {"黑畫面": lambda f: (f * 0.02).astype(np.uint8),
+               "模糊": lambda f: cv2.GaussianBlur(f, (21, 21), 0),
+               "雜訊": lambda f: np.clip(f + rng.normal(0, 40, f.shape), 0, 255).astype(np.uint8),
+               "花屏": glitch}
+        with contextlib.redirect_stdout(io.StringIO()):
+            frames, fps = self.playlist(list(清單))
+            bad, ans = self.make_bad(frames, fps, {k: 壞法[k] for k in 種類}, 段數, 種子)
+        print(f"✔ 看板影片（種子 {種子}）：{len(bad) / fps:.1f} 秒，答案卷 {len(ans)} 段（先收起來）")
+        self._bad = (bad, fps, ans)
+        return bad, fps, ans
+
+
+    # ================= 2-2～2-4 共用 =================
+    def plot_signal(self, 值, fps, 門檻=None, 答案卷=None, 標題="", y名稱="", 種類=None, 比較="低於"):
+        """畫每一格的數值曲線：灰底＝答案卷壞掉的段落、紅虛線＝門檻。"""
+        import matplotlib.pyplot as plt
+        t = np.arange(len(值)) / fps
+        fig, ax = plt.subplots(figsize=(9, 2.6))
+        for a in 答案卷 or []:
+            if 種類 is None or a["種類"] == 種類:
+                ax.axvspan(a["開始"], a["結束"], color="#FFCDD2", label="答案卷：壞掉的段落")
+        ax.plot(t, 值, color="#1565C0", lw=1.2)
+        if 門檻 is not None:
+            ax.axhline(門檻, color="#E53935", ls="--", label=f"門檻 {門檻}（{比較}就判壞）")
+        h, l = ax.get_legend_handles_labels()
+        u = dict(zip(l, h))
+        ax.legend(u.values(), u.keys(), fontsize=7, loc="upper right")
+        ax.set_xlabel("秒"); ax.set_ylabel(y名稱); ax.set_title(標題)
+        plt.tight_layout(); plt.show()
+
+    def frame_labels(self, n, fps, 答案卷, 類別=("正常", "雜訊", "花屏")):
+        """每一格的標準答案（0＝正常、1＝雜訊、2＝花屏）。"""
+        y = np.zeros(n, int)
+        for a in 答案卷:
+            if a["種類"] in 類別:
+                y[int(round(a["開始"] * fps)):int(round(a["結束"] * fps))] = 類別.index(a["種類"])
+        return y
+
+    def small(self, X, size=128):
+        """縮小畫面（自編碼器、逐格 CNN 用）；顏色 0～1。"""
+        from PIL import Image
+        return np.stack([np.array(Image.fromarray(np.asarray(x).astype("uint8")).resize((size, size)), "float32") for x in X]) / 255
+
+    def frame_exam(self, model, X, y, 名稱, 類別=("正常", "雜訊", "花屏")):
+        """逐格考試：每一類答對幾成。"""
+        p = model.predict(X, verbose=0).argmax(1)
+        acc = float((p == y).mean())
+        per = [float(((p == k) & (y == k)).sum() / max((y == k).sum(), 1)) for k in range(len(類別))]
+        print(f"考試：{len(y)} 格，準確率 {acc:.2f}｜" + "、".join(f"{c}答對 {v:.2f}" for c, v in zip(類別, per)))
+        self._fboard = [r for r in getattr(self, "_fboard", []) if r[0] != 名稱] + [(名稱, acc, per)]
+        import unicodedata
+        pad = lambda t, w: t + " " * max(0, w - sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in t))
+        print("\n📊 逐格成績單")
+        print("  " + pad("做法", 30) + "準確率  " + "  ".join(類別))
+        for n, a, pp in self._fboard:
+            print("  " + pad(n, 30) + f"{a:>5.2f}   " + "  ".join(f"{v:>4.2f}" for v in pp))
+        return acc, per, p
+
+    # ================= 2-5 實景 =================
+    def real_conveyor(self, 眼睛, 正常秒數=15, 冷卻秒數=2.0, 每幾格=3):
+        """實拍咖啡產線（已模糊商標）：前幾秒當「正常」，之後每一格算不像分數，超過門檻就報警。"""
+        import io
+        import contextlib
+        import matplotlib.pyplot as plt
+        with contextlib.redirect_stdout(io.StringIO()):
+            F, fps = self.video("conveyor_coffee.mp4")
+        F = F[::每幾格]
+        t = np.arange(len(F)) * 每幾格 / fps
+        from PIL import Image
+        E = 眼睛(np.stack([np.array(Image.fromarray(f).resize((224, 224))) for f in F]))
+        n = t < 正常秒數
+        Dg = np.linalg.norm(E[n][:, None] - E[n][None], axis=2)
+        np.fill_diagonal(Dg, np.inf)
+        thr = float(Dg.min(1).max())
+        s = np.linalg.norm(E[:, None] - E[n][None], axis=2).min(1)
+        s[n] = Dg.min(1)                                   # 正常範例：和其他範例比
+        alarms, last = [], -99
+        for i in np.where((s > thr) & ~n)[0]:
+            if t[i] - last >= 冷卻秒數:
+                alarms.append(i); last = t[i]
+        print(f"✔ 實拍產線 {t[-1]:.0f} 秒；前 {正常秒數} 秒當正常，門檻＝正常裡最不像的分數 {thr:.1f}")
+        print(f"✔ 報警 {len(alarms)} 次：" + "、".join(f"{t[i]:.1f} 秒" for i in alarms))
+        fig, ax = plt.subplots(figsize=(9, 2.4))
+        ax.axvspan(0, 正常秒數, color="#C8E6C9", label="當作正常的範例")
+        ax.plot(t, s, color="#1565C0"); ax.axhline(thr, color="#E53935", ls="--", label="門檻")
+        for i in alarms:
+            ax.axvline(t[i], color="#E53935", lw=2)
+        ax.set_xlabel("秒"); ax.set_ylabel("不像分數"); ax.legend(fontsize=7); ax.set_title("實拍產線：不像分數")
+        plt.tight_layout(); plt.show()
+        if alarms:
+            self._grid([F[i] for i in alarms[:6]], [f"報警 {t[i]:.1f} 秒" for i in alarms[:6]], cols=min(len(alarms), 6), size=3,
+                       suptitle="報警的畫面：請人看一眼")
+        return [round(float(t[i]), 1) for i in alarms]
+
+
+    # ================= 2-6 QC 報告 =================
+    def qc_report(self, 段落, frames, fps, 答案卷=None, 每種最多幾張=None, 檔名="QC報告", 標題="看板影片 QC 報告", 歷程=False):
+        """一鍵產出 QC 報告：時間軸＋統計表＋截圖，存成 PNG 和 PDF。每種最多幾張＝None 時，每一段都放截圖。"""
+        import matplotlib.pyplot as plt
+        from matplotlib.backends.backend_pdf import PdfPages
+        kinds = ["黑畫面", "模糊", "雜訊花屏"] + [k for k in ("雜訊", "花屏") if any(s["種類"] == k for s in 段落)]
+        colors = {"黑畫面": "#212121", "模糊": "#1E88E5", "雜訊": "#8E24AA", "花屏": "#E65100", "雜訊花屏": "#8E24AA"}
+        L = len(frames) / fps
+        pick = []
+        for k in kinds:
+            segs = sorted([s for s in 段落 if s["種類"] == k], key=lambda s: -(s["結束"] - s["開始"]))
+            pick += segs if 每種最多幾張 is None else segs[:每種最多幾張]
+        pick.sort(key=lambda s: s["開始"])
+        rows = (len(pick) + 3) // 4
+        pages = []
+        fig = plt.figure(figsize=(8.27, 11.69))
+        fig.text(0.5, 0.95, 標題, ha="center", fontsize=20, weight="bold")
+        fig.text(0.5, 0.925, f"影片長度 {L:.1f} 秒｜{time.strftime('%Y-%m-%d %H:%M')}｜{BRAND}", ha="center", fontsize=8, color="gray")
+        tot = sum(s["結束"] - s["開始"] for s in 段落)
+        fig.text(0.08, 0.88, f"結論：發現 {len(段落)} 段問題，共 {tot:.1f} 秒（佔 {tot / L * 100:.0f}%）", fontsize=13, weight="bold",
+                 color="#C62828" if 段落 else "#2E7D32")
+        ax = fig.add_axes([0.08, 0.76, 0.84, 0.08])
+        for s in 段落:
+            ax.broken_barh([(s["開始"], max(s["結束"] - s["開始"], 0.15))], (0, 1), color=colors.get(s["種類"], "gray"))
+        ax.set_xlim(0, L); ax.set_yticks([]); ax.set_xlabel("秒"); ax.set_title("時間軸", fontsize=10)
+        ax2 = fig.add_axes([0.08, 0.6, 0.84, 0.12]); ax2.axis("off")
+        cnt = [[k, str(sum(s["種類"] == k for s in 段落)), f"{sum(s['結束'] - s['開始'] for s in 段落 if s['種類'] == k):.1f}"] for k in kinds]
+        tb = ax2.table(cellText=cnt, colLabels=["問題", "幾段", "幾秒"], loc="center", cellLoc="center")
+        tb.scale(1, 1.4)
+        for i, k in enumerate(kinds, 1):
+            tb[(i, 0)].set_text_props(color=colors[k], weight="bold")
+        y0, n_on_page = 0.55, 0
+        for i, s in enumerate(pick):
+            if n_on_page == 12 or (n_on_page == 8 and len(pages) == 0):
+                pages.append(fig)
+                fig = plt.figure(figsize=(8.27, 11.69)); y0, n_on_page = 0.92, 0
+            r, c = divmod(n_on_page, 4)
+            a = fig.add_axes([0.06 + c * 0.225, y0 - (r + 1) * 0.2, 0.21, 0.17])
+            a.imshow(frames[min(int((s["開始"] + s["結束"]) / 2 * fps), len(frames) - 1)])
+            a.set_title(f"{s['種類']} {s['開始']:.1f}～{s['結束']:.1f} 秒", fontsize=7, color=colors.get(s["種類"], "black"))
+            a.axis("off")
+            n_on_page += 1
+        pages.append(fig)
+        if 歷程:
+            pages.append(self._history_fig())
+        with PdfPages(f"{檔名}.pdf") as pdf:
+            for f in pages:
+                pdf.savefig(f)
+        pages[0].savefig(f"{檔名}_第1頁.png", dpi=80)
+        for f in pages:
+            plt.close(f)
+        from IPython.display import Image as _I, display
+        try:
+            display(_I(f"{檔名}_第1頁.png"))
+        except Exception:
+            pass
+        print(f"✔ {檔名}.pdf：{len(pages)} 頁、截圖 {len(pick)} 張（第 1 頁另存 {檔名}_第1頁.png）")
+        if 答案卷 is not None:
+            答案卷 = [dict(a, 種類="雜訊花屏") if a["種類"] in ("雜訊", "花屏") else a for a in 答案卷]
+            hit = sum(any(d["開始"] < a["結束"] and a["開始"] < d["結束"] for d in 段落) for a in 答案卷)
+            print(f"   和答案卷比：壞掉 {len(答案卷)} 段，抓到 {hit} 段")
+        try:
+            from google.colab import files
+            files.download(f"{檔名}.pdf")
+        except Exception:
+            pass
+        return len(pages)
+
+    CH2 = [("N2C2U1", "2-1 瑕疵影片哪裡找？程式自己做壞片"), ("N2C2U2", "2-2 黑畫面老是漏看？亮度門檻秒抓"),
+           ("N2C2U3", "2-3 畫面突然變糊？模糊度自動偵測"), ("N2C2U4", "2-4 雜訊花屏分不清？CNN 逐格判好壞"),
+           ("N2C2U5", "2-5 輸送帶看到眼花？逐格抓出瑕疵品"), ("N2C2U6", "2-6 品檢單還在手寫？一鍵產出 QC 報告")]
+
+    def gate2(self):
+        """作業 2 閘門：檢查第 2 章每一節有沒有完成。"""
+        print("🚪 第 2 章進度檢查")
+        left = 0
+        for u, name in self.CH2:
+            ok = f"{u}-09" in self.prog
+            left += not ok
+            print(f"  {'✔' if ok else '□'} {name}（完成 {sum(1 for k in self.prog if k.startswith(u + '-'))} 項）")
+        print("\n🎉 第 2 章全部完成，開始寫作業！" if left == 0 else
+              f"\n還有 {left} 節沒完成。可以先寫作業，但報告卡的學習歷程會缺一塊。")
+        return left
+
+    def _history_fig(self, 章=2):
+        """學習歷程頁（PDF 一頁），接在 QC 報告後面。"""
+        import matplotlib.pyplot as plt
+        from matplotlib.backends.backend_pdf import PdfPages
+        units = self.CH2 + [("N2C2HW", "作業 2 打造我的影片 QC 小幫手")]
+        fig = plt.figure(figsize=(8.27, 11.69))
+        fig.text(0.5, 0.95, f"第 {章} 章學習歷程｜{self.persona}" + (f"｜{self.nick}" if self.nick else ""), ha="center", fontsize=18, weight="bold")
+        y = 0.89
+        for u, name in units:
+            recs = [v for k, v in self.prog.items() if k.startswith(u + "-")]
+            first = min((r["first"] for r in recs), default="（還沒做）")
+            note = self.prog.get(f"{u}-09" if u != "N2C2HW" else "N2C2HW-08", {}).get("value", "")
+            fig.text(0.08, y, name, fontsize=11, weight="bold")
+            fig.text(0.08, y - 0.022, f"學習日期：{first[:10]}　完成 {len(recs)} 項", fontsize=9, color="gray")
+            fig.text(0.08, y - 0.045, "我的發現：" + ((note[:60] + ("…" if len(note) > 60 else "")) if note else "（還沒寫）"), fontsize=9)
+            y -= 0.11
+        fig.text(0.08, 0.05, "影片素材：Pexels（Vlada Karpovich、ARGA、Taka Soyama），Pexels License；本課程裁切、縮小、模糊後使用。", fontsize=6)
+        fig.text(0.92, 0.03, BRAND, fontsize=7, ha="right", color="gray")
+        return fig
+
+    # ================= 2-5 =================
+    STATION = (68, 292, 206, 430)        # 檢查框：上、下、左、右（像素）
+
+    def conveyor(self, 名稱="conveyor_candle"):
+        """輸送帶影片＋感測器（每一格亮或不亮）＋答案卷（每件商品是良品還是瑕疵、幾秒到檢查框）。"""
+        import csv
+        import cv2
+        frames, fps = self.video(名稱 + ".mp4")
+        d = self.video_dir() if not os.path.exists(名稱 + ".mp4") else "."
+        with open(os.path.join(d, 名稱 + "_感測器.csv"), encoding="utf-8-sig") as f:
+            sensor = np.array([int(r["感測器"]) for r in csv.DictReader(f)])
+        with open(os.path.join(d, 名稱 + ".csv"), encoding="utf-8-sig") as f:
+            self._conv_ans = [dict(編號=int(r["編號"]), 答案=r["答案"], 秒數=float(r["到檢查框秒數"])) for r in csv.DictReader(f)]
+        n_bad = sum(a["答案"] == "瑕疵" for a in self._conv_ans)
+        print(f"✔ 感測器：{int(sensor.sum())} 格亮燈（商品到檢查框時才亮）")
+        print(f"✔ 答案卷：{len(self._conv_ans)} 件商品，其中瑕疵 {n_bad} 件（先收起來，最後才對答案）")
+        t, b, l, r = self.STATION
+        k = int(np.argmax(sensor))
+        show = frames[k].copy()
+        cv2.rectangle(show, (l, t), (r, b), (255, 214, 0), 3)
+        self._grid([frames[0], show], ["開始", f"{k / fps:.1f} 秒：商品到檢查框，感測器亮"], cols=2, size=4, suptitle="輸送帶（黃框＝檢查框）")
+        self._conv = (frames, fps, sensor)
+        return frames, fps, sensor
+
+    def check_alarms(self, 報警, 名稱=""):
+        """對答案：每件瑕疵品有沒有被報到（時間差 0.5 秒內）；報到良品的算誤報；同一件報好幾次的也算出來。"""
+        bad = [a for a in self._conv_ans if a["答案"] == "瑕疵"]
+        good = [a for a in self._conv_ans if a["答案"] == "良品"]
+        near = lambda a: [r for r in 報警 if abs(r["秒數"] - a["秒數"]) < 0.5]
+        hit = sum(bool(near(a)) for a in bad)
+        false = sum(bool(near(a)) for a in good)
+        repeat = sum(max(len(near(a)) - 1, 0) for a in self._conv_ans)
+        print(f"📋 對答案：瑕疵品 {len(bad)} 件，抓到 {hit} 件；良品被誤報 {false} 件")
+        print(f"   報警 {len(報警)} 次，其中同一件商品重複報 {repeat} 次")
+        frames, fps, _ = self._conv
+        self.timeline(fps, [{"開始": a["秒數"] - 0.3, "結束": a["秒數"] + 0.3, "種類": "瑕疵品"} for a in bad],
+                      [{"開始": r["秒數"] - 0.3, "結束": r["秒數"] + 0.3, "種類": "瑕疵品"} for r in 報警],
+                      len(frames) / fps, "輸送帶時間軸（上：答案卷的瑕疵品、下：AI 報警）")
+        self._vboard = [r for r in getattr(self, "_vboard", []) if r[0] != 名稱] + [(名稱, len(bad), hit, false, repeat, len(報警))]
+        import unicodedata
+        pad = lambda t, w: t + " " * max(0, w - sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in t))
+        print("\n📊 輸送帶成績單（同一支影片）")
+        print("  " + pad("做法", 24) + "抓到瑕疵品  誤報  重複報  報警次數")
+        for n, nb, h, fa, rp, tot in self._vboard:
+            print("  " + pad(n, 24) + f"{h:>4}/{nb:<5} {fa:>4}  {rp:>5}  {tot:>6}")
+        return hit, false, repeat
+
+    def export_alarms(self, 報警, 檔名="輸送帶瑕疵清單"):
+        """交出成果：瑕疵品出現時間清單（CSV）＋每一次報警的截圖，打包成 zip。"""
+        import csv
+        import shutil
+        from PIL import Image
+        frames, fps, _ = self._conv
+        if os.path.exists(檔名):
+            shutil.rmtree(檔名)
+        os.makedirs(os.path.join(檔名, "截圖"))
+        with open(os.path.join(檔名, "瑕疵清單.csv"), "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["第幾次報警", "影片秒數", "瑕疵分數", "截圖"])
+            for i, r in enumerate(報警, 1):
+                name = f"報警{i:02d}_{r['秒數']:.1f}秒.jpg"
+                Image.fromarray(frames[int(round(r["秒數"] * fps))]).save(os.path.join(檔名, "截圖", name), quality=90)
+                w.writerow([i, f"{r['秒數']:.1f}", f"{r['分數']:.2f}", name])
+        shutil.make_archive(檔名, "zip", 檔名)
+        print(f"✔ 瑕疵清單：{檔名}/瑕疵清單.csv（{len(報警)} 筆，Excel 打得開）＋{len(報警)} 張截圖")
+        print(f"✔ 打包好了：{檔名}.zip（左邊「檔案」圖示裡，按右鍵下載）")
+        try:
+            from google.colab import files
+            files.download(f"{檔名}.zip")
+        except Exception:
+            pass
+        return len(報警)
 
     # ================= 共用：訓練進度條 =================
     def fit_bar(self, 遍數, 名稱="訓練"):
